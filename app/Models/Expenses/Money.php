@@ -2,7 +2,7 @@
 
 namespace App\Models\Expenses;
 
-use InvalidArgumentException;
+use App\Exceptions\MoneyAmountException;
 
 final class Money
 {
@@ -11,7 +11,7 @@ final class Money
     private function __construct(int $cents)
     {
         if ($cents <= 0) {
-            throw new InvalidArgumentException('O valor em centavos deve ser maior que zero.');
+            throw new MoneyAmountException('O valor em centavos deve ser maior que zero.');
         }
 
         $this->cents = $cents;
