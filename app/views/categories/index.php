@@ -1,9 +1,8 @@
 <?php
 
 /** @var int $groupId */
-/** @var \App\Models\Category\Category[] $categories */
+/** @var \App\Http\Pagination $categoriesPagination */
 
-$categories = $categories ?? [];
 $errorMessage = $errorMessage ?? null;
 
 $title = 'Racha Aí (Categorias)';
@@ -28,6 +27,7 @@ require __DIR__ . '/../partials/header.php';
               method="post"
               action="<?= e(app_url('/groups/' . $groupId . '/categories')) ?>">
             <?= csrf_field() ?>
+            <input type="hidden" name="page" value="<?= $categoriesPagination->currentPage ?>">
 
             <div class="form__group">
                 <label class="label" for="name">Nome</label>
@@ -60,10 +60,10 @@ require __DIR__ . '/../partials/header.php';
     <section class="card">
         <h2>Categorias cadastradas</h2>
 
-        <?php if ($categories === []): ?>
+        <?php if ($categoriesPagination->totalItems === 0): ?>
             <p class="muted">Nenhuma categoria cadastrada.</p>
         <?php else: ?>
-            <?php foreach ($categories as $category): ?>
+            <?php foreach ($categoriesPagination->items as $category): ?>
                 <div class="category-item">
                     <div>
                         <div class="list-item__title">
@@ -82,6 +82,7 @@ require __DIR__ . '/../partials/header.php';
                         <form method="post"
                               action="<?= e(app_url('/groups/' . $groupId . '/categories/' . $category->getId() . '/rename')) ?>">
                             <?= csrf_field() ?>
+                            <input type="hidden" name="page" value="<?= $categoriesPagination->currentPage ?>">
                             <input class="field"
                                    type="text"
                                    name="name"
@@ -96,6 +97,7 @@ require __DIR__ . '/../partials/header.php';
                         <form method="post"
                               action="<?= e(app_url('/groups/' . $groupId . '/categories/' . $category->getId() . '/recolor')) ?>">
                             <?= csrf_field() ?>
+                            <input type="hidden" name="page" value="<?= $categoriesPagination->currentPage ?>">
                             <input class="field"
                                    type="text"
                                    name="color"
@@ -113,6 +115,7 @@ require __DIR__ . '/../partials/header.php';
                               action="<?= e(app_url('/groups/' . $groupId . '/categories/' . $category->getId() . '/delete')) ?>"
                               onsubmit="return confirm('Excluir esta categoria?')">
                             <?= csrf_field() ?>
+                            <input type="hidden" name="page" value="<?= $categoriesPagination->currentPage ?>">
                             <button class="btn btn--sm btn--danger" type="submit">
                                 Excluir
                             </button>
@@ -120,6 +123,11 @@ require __DIR__ . '/../partials/header.php';
                     </div>
                 </div>
             <?php endforeach; ?>
+            <?php
+            $pagination = $categoriesPagination;
+            $paginationPath = '/groups/' . $groupId . '/categories';
+            require __DIR__ . '/../partials/pagination.php';
+            ?>
         <?php endif; ?>
     </section>
 </main>
