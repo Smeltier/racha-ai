@@ -62,7 +62,7 @@ require __DIR__ . '/../partials/header.php';
             <p class="muted">Nenhuma despesa registrada.</p>
         <?php else: ?>
             <?php foreach ($expensesPagination->items as $expense): ?>
-                <article class="list-item">
+                <article class="list-item expense-list-item">
                     <div>
                         <h3 class="list-item__title"><?= e($expense->getDescription()) ?></h3>
                         <p>Total: <?= e($formatMoney($expense->getAmount())) ?></p>
