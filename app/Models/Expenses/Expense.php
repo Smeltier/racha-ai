@@ -125,7 +125,7 @@ final class Expense
             dueDate: $dueDate,
             createdAt: $createdAt,
             performedAt: $performedAt,
-            splits: self::createSplits($splits),
+            splits: self::indexSplits($splits),
             paidAt: $paidAt
         );
     }
@@ -165,7 +165,7 @@ final class Expense
             throw new ValidationException('Usuário não participa dessa despesa');
         }
 
-        $this->splits[$userId]->settle($date);
+        $this->splits[$userId] = $this->splits[$userId]->withSettledAt($date);
     }
 
     public function getId() : ?int
@@ -220,12 +220,7 @@ final class Expense
 
     public function getSplits() : array
     {
-        $splits = [];
-        foreach ($this->splits as $value) {
-            $splits[$value->getUserId()] = $value->getAmountOwed();
-        }
-
-        return $splits;
+        return $this->splits;
     }
 
     private static function createSplits(array $splits) : array
@@ -262,5 +257,26 @@ final class Expense
         }
 
         return $splits;
+    }
+
+    private static function indexSplits(array $splits) : array
+    {
+        $indexedSplits = [];
+
+        foreach ($splits as $split) {
+            if (!$split instanceof ExpenseSplit) {
+                throw new ValidationException('Formato inválido para as parcelas da despesa');
+            }
+
+            $userId = $split->getUserId();
+
+            if (isset($indexedSplits[$userId])) {
+                throw new ValidationException('Usuário participa mais de uma vez dessa despesa');
+            }
+
+            $indexedSplits[$userId] = $split;
+        }
+
+        return $indexedSplits;
     }
 }
