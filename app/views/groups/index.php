@@ -1,8 +1,6 @@
 <?php
 
-/** @var \App\Models\Group\Group[] $groups */
-
-$groups = $groups ?? [];
+/** @var \App\Http\Pagination $groupsPagination */
 
 $title = 'Racha Aí (Grupos)';
 $showNavbar = true;
@@ -24,10 +22,10 @@ require __DIR__ . '/../partials/header.php';
     <section class="card">
         <h2>Grupos dos quais participo</h2>
 
-        <?php if ($groups === []): ?>
+        <?php if ($groupsPagination->totalItems === 0): ?>
             <p class="muted">Você ainda não participa de nenhum grupo.</p>
         <?php else: ?>
-            <?php foreach ($groups as $group): ?>
+            <?php foreach ($groupsPagination->items as $group): ?>
                 <div class="list-item">
                     <div>
                         <div class="list-item__title">
@@ -39,6 +37,11 @@ require __DIR__ . '/../partials/header.php';
                     </div>
                 </div>
             <?php endforeach; ?>
+            <?php
+            $pagination = $groupsPagination;
+            $paginationPath = '/groups';
+            require __DIR__ . '/../partials/pagination.php';
+            ?>
         <?php endif; ?>
     </section>
 </main>
