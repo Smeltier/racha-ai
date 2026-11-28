@@ -13,9 +13,9 @@ final class ExpenseSplit
         private ?DateTimeImmutable $settledAt = null
     ) {}
 
-    public function settle(DateTimeImmutable $date) : void
+    public function withSettledAt(DateTimeImmutable $settledAt) : self
     {
-        $this->settledAt = $date;
+        return new self($this->userId, $this->amountOwed, $settledAt);
     }
 
     public function getUserId() : int
