@@ -17,6 +17,7 @@ final class Expense
         private DateTimeImmutable $dueDate,
         private DateTimeImmutable $createdAt,
         private DateTimeImmutable $performedAt,
+        private array $splits,
         private ?DateTimeImmutable $paidAt
     )
     {
@@ -29,6 +30,7 @@ final class Expense
         }
 
         $this->changeDescription($this->description);
+        $this->splits = $this->validateSplits($this->splits, $this->amount);
     }
 
     public static function create(
@@ -39,19 +41,58 @@ final class Expense
         Money $amount,
         DateTimeImmutable $dueDate,
         DateTimeImmutable $performedAt,
+        array $splits,
         ?DateTimeImmutable $paidAt = null
     ) : self
     {
         return new self(
-            null,
+            id: null,
+            groupId: $groupId,
+            payerId: $payerId,
+            categoryId: $categoryId,
+            description: $description,
+            amount: $amount,
+            dueDate: $dueDate,
+            createdAt: new DateTimeImmutable(),
+            performedAt: $performedAt,
+            splits: self::createSplits($splits),
+            paidAt: $paidAt
+        );
+    }
+
+    public static function createWithEqualSplits(
+        int $groupId,
+        int $payerId,
+        ?int $categoryId,
+        string $description,
+        Money $amount,
+        DateTimeImmutable $dueDate,
+        DateTimeImmutable $performedAt,
+        array $userIds,
+        ?DateTimeImmutable $paidAt = null
+    ) : self
+    {
+        if (empty($userIds)) {
+            throw new ValidationException('Nenhum usuário foi informado');
+        }
+
+        $baseAmount = intdiv($amount->cents(), count($userIds));
+        $splits = [];
+
+        foreach (array_values($userIds) as $index => $userId) {
+            $extra = $index < ($amount->cents() % count($userIds)) ? 1 : 0;
+            $splits[$userId] = Money::fromCents($baseAmount + $extra);
+        }
+
+        return self::create(
             $groupId,
             $payerId,
             $categoryId,
             $description,
             $amount,
             $dueDate,
-            new DateTimeImmutable(),
             $performedAt,
+            $splits,
             $paidAt
         );
     }
@@ -66,27 +107,29 @@ final class Expense
         DateTimeImmutable $dueDate,
         DateTimeImmutable $createdAt,
         DateTimeImmutable $performedAt,
+        array $splits,
         ?DateTimeImmutable $paidAt
     ) : self
     {
         return new self(
-            $id,
-            $groupId,
-            $payerId,
-            $categoryId,
-            $description,
-            $amount,
-            $dueDate,
-            $createdAt,
-            $performedAt,
-            $paidAt
+            id: $id,
+            groupId: $groupId,
+            payerId: $payerId,
+            categoryId: $categoryId,
+            description: $description,
+            amount: $amount,
+            dueDate: $dueDate,
+            createdAt: $createdAt,
+            performedAt: $performedAt,
+            splits: self::createSplits($splits),
+            paidAt: $paidAt
         );
     }
 
     public function assignId(int $id) : void
     {
         if ($this->id !== null) {
-            throw new ValidationException('Id is already assigned');
+            throw new ValidationException('A despesa já possui um identificador');
         }
 
         $this->id = $id;
@@ -110,6 +153,15 @@ final class Expense
         }
 
         $this->description = $description;
+    }
+
+    public function settleSplit(int $userId, DateTimeImmutable $date) : void
+    {
+        if (!isset($this->splits[$userId])) {
+            throw new ValidationException('Usuário não participa dessa despesa');
+        }
+
+        $this->splits[$userId]->settle($date);
     }
 
     public function getId() : ?int
@@ -160,5 +212,48 @@ final class Expense
     public function getPaidAt() : ?DateTimeImmutable
     {
         return $this->paidAt;
+    }
+
+    public function getSplits() : array
+    {
+        $splits = [];
+        foreach ($this->splits as $value) {
+            $splits[$value->getUserId()] = $value->getAmountOwed();
+        }
+
+        return $splits;
+    }
+
+    private static function createSplits(array $splits) : array
+    {
+        $expenseSplits = [];
+
+        foreach ($splits as $userId => $amount) {
+            $expenseSplits[$userId] = new ExpenseSplit($userId, $amount);
+        }
+
+        return $expenseSplits;
+    }
+
+    private static function validateSplits(array $splits, Money $amount) : array
+    {
+        if (empty($splits)) {
+            throw new ValidationException('Nenhum usuário foi informado');
+        }
+
+        $totalAmount = Money::fromCents(0);
+        foreach ($splits as $userId => $amountOwed) {
+            if ($amountOwed->cents() <= 0) {
+                throw new ValidationException("Valor inválido");
+            }
+
+            $totalAmount += $amountOwed->cents();
+        }
+
+        if ($totalAmount->cents() !== $amount->cents()) {
+            throw new ValidationException("A soma dos valores devidos não confere com o valor total da despesa");
+        }
+
+        return $splits;
     }
 }
