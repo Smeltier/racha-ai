@@ -229,6 +229,11 @@ a:hover {
   justify-content: flex-start;
 }
 
+.expense-actions {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
 .group-members__summary {
   cursor: pointer;
   font-size: 22px;
@@ -512,6 +517,17 @@ a:hover {
 }
 
 @media (max-width: 850px) {
+  .expense-list-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .expense-list-item .expense-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
   .category-item {
     grid-template-columns: 1fr;
     gap: var(--space-2);
