@@ -44,6 +44,8 @@ return [
     ['POST', '/groups/{groupId}/categories/{categoryId}/recolor', CategoryController::class, 'recolor'],
 
     ['GET', '/groups/{groupId}/expenses', ExpenseController::class, 'showExpenses'],
+    ['GET', '/groups/{groupId}/expenses/{expenseId}', ExpenseController::class, 'showDetails'],
+    ['GET', '/groups/{groupId}/expenses/{expenseId}/edit', ExpenseController::class, 'showEdit'],
     ['POST', '/groups/{groupId}/expenses', ExpenseController::class, 'create'],
     ['POST', '/groups/{groupId}/expenses/{expenseId}', ExpenseController::class, 'update'],
     ['POST', '/groups/{groupId}/expenses/{expenseId}/delete', ExpenseController::class, 'delete'],
