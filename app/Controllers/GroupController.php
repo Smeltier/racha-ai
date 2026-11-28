@@ -7,6 +7,7 @@ use App\Http\Session;
 use App\Services\GroupService;
 use App\Exceptions\ValidationException;
 use App\Exceptions\GroupNotFoundException;
+use App\Http\Pagination;
 use App\Services\ExpenseService;
 
 final class GroupController extends BaseController
@@ -143,7 +144,9 @@ final class GroupController extends BaseController
             $groups = [];
         }
 
-        $this->render('groups/index', ['groups' => $groups]);
+        $this->render('groups/index', [
+            'groupsPagination' => Pagination::fromRequest($groups),
+        ]);
     }
 
     public function show(int $id) : void
@@ -165,7 +168,11 @@ final class GroupController extends BaseController
 
         $this->render('groups/show', [
             'groupView' => $groupView,
-            'expenses' => $expenses,
+            'expensesPagination' => Pagination::fromRequest($expenses, 'expenses_page'),
+            'membersPagination' => Pagination::fromRequest(
+                $groupView->members,
+                'members_page'
+            ),
             'userId' => $userId,
             'error' => $error,
         ]);
