@@ -30,7 +30,7 @@ final class Expense
         }
 
         $this->changeDescription($this->description);
-        $this->splits = $this->validateSplits($this->splits, $this->amount);
+        $this->validateSplits($this->splits, $this->amount);
     }
 
     public static function create(
@@ -234,7 +234,7 @@ final class Expense
         return $expenseSplits;
     }
 
-    private static function validateSplits(array $splits, Money $amount) : array
+    private static function validateSplits(array $splits, Money $amount) : void
     {
         if (empty($splits)) {
             throw new ValidationException('Nenhum usuário foi informado');
@@ -255,8 +255,6 @@ final class Expense
         if ($totalCents !== $amount->cents()) {
             throw new ValidationException('A soma dos valores devidos não confere com o valor total da despesa');
         }
-
-        return $splits;
     }
 
     private static function indexSplits(array $splits) : array
