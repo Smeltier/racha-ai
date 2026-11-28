@@ -7,6 +7,7 @@ use App\Http\Session;
 use App\Services\GroupService;
 use App\Exceptions\ValidationException;
 use App\Exceptions\GroupNotFoundException;
+use App\Http\Pagination;
 use App\Services\ExpenseService;
 
 final class GroupController extends BaseController
@@ -143,13 +144,21 @@ final class GroupController extends BaseController
             $groups = [];
         }
 
-        $this->render('groups/index', ['groups' => $groups]);
+        $this->render('groups/index', [
+            'groupsPagination' => Pagination::fromRequest($groups),
+        ]);
     }
 
     public function show(int $id) : void
     {
         $userId = $this->requireLogin();
         $this->renderGroupShow($id, $userId);
+    }
+
+    public function showMembers(int $id) : void
+    {
+        $userId = $this->requireLogin();
+        $this->renderGroupMembers($id, $userId);
     }
 
     private function renderGroupShow(int $id, int $userId, ?string $error = null) : void
@@ -165,7 +174,28 @@ final class GroupController extends BaseController
 
         $this->render('groups/show', [
             'groupView' => $groupView,
-            'expenses' => $expenses,
+            'expensesPagination' => Pagination::fromRequest($expenses, 'expenses_page'),
+            'userId' => $userId,
+            'error' => $error,
+        ]);
+    }
+
+    private function renderGroupMembers(int $id, int $userId, ?string $error = null) : void
+    {
+        try {
+            $groupView = $this->groupService->findByIdViewForUser($id, $userId);
+        } catch (GroupNotFoundException) {
+            http_response_code(404);
+            echo 'Grupo não encontrado';
+            return;
+        }
+
+        $this->render('groups/members', [
+            'groupView' => $groupView,
+            'membersPagination' => Pagination::fromRequest(
+                $groupView->members,
+                'members_page'
+            ),
             'userId' => $userId,
             'error' => $error,
         ]);
@@ -186,7 +216,7 @@ final class GroupController extends BaseController
             echo 'Grupo não encontrado';
             return;
         } catch (ValidationException $e) {
-            $this->renderGroupShow($groupId, $adminId, $e->getMessage());
+            $this->renderGroupMembers($groupId, $adminId, $e->getMessage());
             return;
         } catch (StateException) {
             http_response_code(404);
@@ -194,7 +224,7 @@ final class GroupController extends BaseController
             return;
         }
 
-        $this->redirect('/groups/' . $groupId);
+        $this->redirect('/groups/' . $groupId . '/members');
     }
 
     private function renderEditError(int $id, int $userId, string $name, string $error) : void

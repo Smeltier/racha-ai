@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Exceptions\StateException;
+use App\Http\Pagination;
 use App\Http\Session;
 use App\Services\InviteService;
 
@@ -20,7 +21,9 @@ final class InviteController extends BaseController
         $userId = $this->requireLogin();
 
         $this->render('invites/index', [
-            'invites' => $this->inviteService->findAllForUserView($userId),
+            'invitesPagination' => Pagination::fromRequest(
+                $this->inviteService->findAllForUserView($userId)
+            ),
         ]);
     }
 
@@ -100,7 +103,7 @@ final class InviteController extends BaseController
         }
 
         $this->render('invites/group', [
-            'invites' => $invites,
+            'invitesPagination' => Pagination::fromRequest($invites),
             'groupId' => $groupId,
             'error' => $error,
         ]);
@@ -111,7 +114,7 @@ final class InviteController extends BaseController
         $invites = $this->inviteService->findAllForUserView($userId);
 
         $this->render('invites/index', [
-            'invites' => $invites,
+            'invitesPagination' => Pagination::fromRequest($invites),
             'error' => $error,
         ]);
     }

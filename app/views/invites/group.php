@@ -1,9 +1,8 @@
 <?php
 
-/** @var \App\Services\InviteView[] $invites */
+/** @var \App\Http\Pagination $invitesPagination */
 /** @var int $groupId */
 
-$invites = $invites ?? [];
 $error = $error ?? null;
 
 $title = 'Racha Aí (Convites do grupo)';
@@ -26,6 +25,7 @@ require __DIR__ . '/../partials/header.php';
               method="post"
               action="<?= e(app_url('/groups/' . $groupId . '/invites')) ?>">
             <?= csrf_field() ?>
+            <input type="hidden" name="page" value="<?= $invitesPagination->currentPage ?>">
 
             <div class="form__group">
                 <label class="label" for="email">Email</label>
@@ -49,10 +49,10 @@ require __DIR__ . '/../partials/header.php';
     <section class="card">
         <h2>Convites enviados</h2>
 
-        <?php if ($invites === []): ?>
+        <?php if ($invitesPagination->totalItems === 0): ?>
             <p class="muted">Nenhum convite foi enviado para este grupo.</p>
         <?php else: ?>
-            <?php foreach ($invites as $inviteView): ?>
+            <?php foreach ($invitesPagination->items as $inviteView): ?>
                 <?php $invite = $inviteView->invite; ?>
                 <div class="list-item invite-list-item">
                     <div>
@@ -77,6 +77,7 @@ require __DIR__ . '/../partials/header.php';
                         <form method="post"
                               action="<?= e(app_url('/invites/' . $invite->getId() . '/cancel')) ?>">
                             <?= csrf_field() ?>
+                            <input type="hidden" name="page" value="<?= $invitesPagination->currentPage ?>">
                             <button class="btn btn--sm btn--danger" type="submit">
                                 Cancelar
                             </button>
@@ -84,6 +85,11 @@ require __DIR__ . '/../partials/header.php';
                     <?php endif; ?>
                 </div>
             <?php endforeach; ?>
+            <?php
+            $pagination = $invitesPagination;
+            $paginationPath = '/groups/' . $groupId . '/invites';
+            require __DIR__ . '/../partials/pagination.php';
+            ?>
         <?php endif; ?>
     </section>
 </main>

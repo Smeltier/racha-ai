@@ -1,8 +1,7 @@
 <?php
 
-/** @var \App\Services\InviteView[] $invites */
+/** @var \App\Http\Pagination $invitesPagination */
 
-$invites = $invites ?? [];
 $error = $error ?? null;
 
 $title = 'Racha Aí (Convites)';
@@ -23,10 +22,10 @@ require __DIR__ . '/../partials/header.php';
     </section>
 
     <section class="card">
-        <?php if ($invites === []): ?>
+        <?php if ($invitesPagination->totalItems === 0): ?>
             <p class="muted">Você não possui convites.</p>
         <?php else: ?>
-            <?php foreach ($invites as $inviteView): ?>
+            <?php foreach ($invitesPagination->items as $inviteView): ?>
                 <?php $invite = $inviteView->invite; ?>
                 <div class="list-item invite-list-item">
                     <div>
@@ -49,6 +48,7 @@ require __DIR__ . '/../partials/header.php';
                             <form method="post"
                                   action="<?= e(app_url('/invites/' . $invite->getId() . '/accept')) ?>">
                                 <?= csrf_field() ?>
+                                <input type="hidden" name="page" value="<?= $invitesPagination->currentPage ?>">
                                 <button class="btn btn--sm" type="submit">
                                     Aceitar
                                 </button>
@@ -57,6 +57,7 @@ require __DIR__ . '/../partials/header.php';
                             <form method="post"
                                   action="<?= e(app_url('/invites/' . $invite->getId() . '/decline')) ?>">
                                 <?= csrf_field() ?>
+                                <input type="hidden" name="page" value="<?= $invitesPagination->currentPage ?>">
                                 <button class="btn btn--sm btn--ghost" type="submit">
                                     Recusar
                                 </button>
@@ -65,6 +66,11 @@ require __DIR__ . '/../partials/header.php';
                     <?php endif; ?>
                 </div>
             <?php endforeach; ?>
+            <?php
+            $pagination = $invitesPagination;
+            $paginationPath = '/invites';
+            require __DIR__ . '/../partials/pagination.php';
+            ?>
         <?php endif; ?>
     </section>
 </main>
