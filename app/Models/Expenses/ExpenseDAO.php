@@ -167,6 +167,27 @@ final class ExpenseDAO
         return $tuple === false ? null : $this->mapTuple($tuple);
     }
 
+    public function findByGroupId(int $groupId) : array
+    {
+        $stmt = $this->pdo->prepare("
+            SELECT id, group_id, payer_id, category_id, description,
+                amount_cents, created_at, performed_at, due_date, paid_at
+            FROM expenses
+            WHERE group_id = :group_id
+            ORDER BY performed_at DESC, id DESC
+        ");
+
+        $this->execute($stmt, [':group_id' => $groupId]);
+
+        $expenses = [];
+
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $tuple) {
+            $expenses[] = $this->mapTuple($tuple);
+        }
+
+        return $expenses;
+    }
+
     private function insertSplits(int $expenseId, array $splits) : void
     {
         $stmt = $this->pdo->prepare("
