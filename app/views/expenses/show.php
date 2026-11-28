@@ -28,7 +28,7 @@ require __DIR__ . '/../partials/header.php';
 
 <main class="container">
     <section class="card">
-        <a href="<?= e(app_url('/groups/' . $group->getId())) ?>">Voltar para o grupo</a>
+        <a href="<?= e(app_url('/groups/' . $group->getId())) ?>">← Voltar para o grupo</a>
         <h1><?= e($expense->getDescription()) ?></h1>
         <p>Total: <?= e($formatMoney($expense->getAmount())) ?></p>
         <p class="muted">
