@@ -76,6 +76,10 @@ final class Expense
             throw new ValidationException('Nenhum usuário foi informado');
         }
 
+        if ($amount->cents() < count($userIds)) {
+            throw new ValidationException('O valor não pode ser dividido entre os usuários sem gerar parcelas zeradas');
+        }
+
         $baseAmount = intdiv($amount->cents(), count($userIds));
         $splits = [];
 
@@ -241,17 +245,20 @@ final class Expense
             throw new ValidationException('Nenhum usuário foi informado');
         }
 
-        $totalAmount = Money::fromCents(0);
-        foreach ($splits as $userId => $amountOwed) {
+        $totalCents = 0;
+
+        foreach ($splits as $split) {
+            $amountOwed = $split->getAmountOwed();
+
             if ($amountOwed->cents() <= 0) {
-                throw new ValidationException("Valor inválido");
+                throw new ValidationException('Valor inválido');
             }
 
-            $totalAmount += $amountOwed->cents();
+            $totalCents += $amountOwed->cents();
         }
 
-        if ($totalAmount->cents() !== $amount->cents()) {
-            throw new ValidationException("A soma dos valores devidos não confere com o valor total da despesa");
+        if ($totalCents !== $amount->cents()) {
+            throw new ValidationException('A soma dos valores devidos não confere com o valor total da despesa');
         }
 
         return $splits;
