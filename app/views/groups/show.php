@@ -24,6 +24,9 @@ require __DIR__ . '/../partials/header.php';
         <?php endif; ?>
         <?php if ($group->isAdmin($userId)): ?>
             <div class="group-actions">
+                <a class="btn btn--sm" href="<?= e(app_url('/groups/' . $group->getId() . '/expenses')) ?>">
+                    Despesas do grupo
+                </a>
                 <a class="btn btn--sm" href="<?= e(app_url('/groups/' . $group->getId() . '/invites')) ?>">
                     Gerenciar convites
                 </a>
