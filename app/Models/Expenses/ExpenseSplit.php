@@ -10,7 +10,7 @@ final class ExpenseSplit
     public function __construct(
         private readonly int $userId,
         private readonly Money $amountOwed,
-        private ?DateTimeImmutable $settledAt = null
+        private readonly ?DateTimeImmutable $settledAt = null
     ) {}
 
     public function withSettledAt(DateTimeImmutable $settledAt) : self
