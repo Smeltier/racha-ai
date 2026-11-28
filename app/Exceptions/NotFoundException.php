@@ -2,4 +2,4 @@
 
 namespace App\Exceptions;
 
-final class NotFoundException extends DomainException {}
+class NotFoundException extends DomainException {}
