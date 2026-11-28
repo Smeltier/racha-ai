@@ -73,7 +73,7 @@ $expenseService = new ExpenseService(
 
 $factories = [
     UserController::class => fn() => new UserController($userService, $session),
-    GroupController::class => fn() => new GroupController($groupService, $session),
+    GroupController::class => fn() => new GroupController($groupService, $expenseService, $session),
     InviteController::class => fn() => new InviteController($inviteService, $session),
     CategoryController::class => fn() => new CategoryController($categoryService, $session),
     ExpenseController::class => fn() => new ExpenseController($expenseService, $groupService, $categoryService, $session),
