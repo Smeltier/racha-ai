@@ -20,6 +20,7 @@ return [
 
     ['GET', '/groups', GroupController::class, 'showGroups'],
     ['GET', '/groups/create', GroupController::class, 'showCreate'],
+    ['GET', '/groups/{id}/members', GroupController::class, 'showMembers'],
     ['GET', '/groups/{id}', GroupController::class, 'show'],
     ['GET', '/groups/{id}/edit', GroupController::class, 'showEdit'],
     ['POST', '/groups', GroupController::class, 'create'],
