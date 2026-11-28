@@ -29,6 +29,31 @@ final class ExpenseController extends BaseController
         $this->renderExpenses($groupId, $userId);
     }
 
+    public function showEdit(int $groupId, int $expenseId) : void
+    {
+        $userId = $this->requireLogin();
+        $this->renderExpenseEdit($groupId, $expenseId, $userId);
+    }
+
+    public function showDetails(int $groupId, int $expenseId) : void
+    {
+        $userId = $this->requireLogin();
+
+        try {
+            $groupView = $this->groupService->findByIdViewForUser($groupId, $userId);
+            $expense = $this->expenseService->findForGroup($expenseId, $groupId, $userId);
+        } catch (GroupNotFoundException | StateException) {
+            http_response_code(404);
+            echo 'Despesa não encontrada';
+            return;
+        }
+
+        $this->render('expenses/show', [
+            'groupView' => $groupView,
+            'expense' => $expense,
+        ]);
+    }
+
     public function create(int $groupId) : void
     {
         $userId = $this->requireLogin();
@@ -84,7 +109,7 @@ final class ExpenseController extends BaseController
             return;
         }
 
-        $this->redirect('/groups/' . $groupId . '/expenses');
+        $this->redirect('/groups/' . $groupId);
     }
 
     public function update(int $groupId, int $expenseId) : void
@@ -102,11 +127,11 @@ final class ExpenseController extends BaseController
                 $categoryId
             );
         } catch (ValidationException | StateException $e) {
-            $this->renderExpenses($groupId, $userId, $e->getMessage());
+            $this->renderExpenseEdit($groupId, $expenseId, $userId, $e->getMessage(), $_POST);
             return;
         }
 
-        $this->redirect('/groups/' . $groupId . '/expenses');
+        $this->redirect('/groups/' . $groupId);
     }
 
     public function delete(int $groupId, int $expenseId) : void
@@ -121,7 +146,7 @@ final class ExpenseController extends BaseController
             return;
         }
 
-        $this->redirect('/groups/' . $groupId . '/expenses');
+        $this->redirect('/groups/' . $groupId);
     }
 
     private function renderExpenses(
@@ -132,7 +157,6 @@ final class ExpenseController extends BaseController
     ) : void {
         try {
             $groupView = $this->groupService->findByIdViewForUser($groupId, $userId);
-            $expenses = $this->expenseService->findByGroupId($groupId, $userId);
             $categories = $this->categoryService->findForGroup($groupId, $userId);
         } catch (GroupNotFoundException | StateException) {
             http_response_code(404);
@@ -142,9 +166,39 @@ final class ExpenseController extends BaseController
 
         $this->render('expenses/index', [
             'groupView' => $groupView,
-            'expenses' => $expenses,
             'categories' => $categories,
             'userId' => $userId,
+            'error' => $error,
+            'oldInput' => $oldInput,
+        ]);
+    }
+
+    private function renderExpenseEdit(
+        int $groupId,
+        int $expenseId,
+        int $userId,
+        ?string $error = null,
+        array $oldInput = []
+    ) : void {
+        try {
+            $groupView = $this->groupService->findByIdViewForUser($groupId, $userId);
+
+            if (!$groupView->group->isAdmin($userId)) {
+                throw new StateException('Despesa não encontrada');
+            }
+
+            $expense = $this->expenseService->findForGroup($expenseId, $groupId, $userId);
+            $categories = $this->categoryService->findForGroup($groupId, $userId);
+        } catch (GroupNotFoundException | StateException) {
+            http_response_code(404);
+            echo 'Despesa não encontrada';
+            return;
+        }
+
+        $this->render('expenses/edit', [
+            'groupView' => $groupView,
+            'expense' => $expense,
+            'categories' => $categories,
             'error' => $error,
             'oldInput' => $oldInput,
         ]);
