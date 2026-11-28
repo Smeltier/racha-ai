@@ -11,14 +11,17 @@ use App\Controllers\UserController;
 use App\Controllers\GroupController;
 use App\Controllers\InviteController;
 use App\Controllers\CategoryController;
+use App\Controllers\ExpenseController;
 use App\Models\Group\GroupDAO;
 use App\Models\User\UserDAO;
+use App\Models\Expenses\ExpenseDAO;
 use App\Models\Invite\InviteDAO;
 use App\Models\Category\CategoryDAO;
 use App\Services\GroupService;
 use App\Services\UserService;
 use App\Services\InviteService;
 use App\Services\CategoryService;
+use App\Services\ExpenseService;
 
 date_default_timezone_set('America/Sao_Paulo');
 
@@ -62,11 +65,18 @@ $inviteService = new InviteService(
     $pdo
 );
 
+$expenseService = new ExpenseService(
+    new ExpenseDAO($pdo),
+    new GroupDAO($pdo),
+    new CategoryDAO($pdo)
+);
+
 $factories = [
     UserController::class => fn() => new UserController($userService, $session),
-    GroupController::class => fn() => new GroupController($groupService, $session),
+    GroupController::class => fn() => new GroupController($groupService, $expenseService, $session),
     InviteController::class => fn() => new InviteController($inviteService, $session),
     CategoryController::class => fn() => new CategoryController($categoryService, $session),
+    ExpenseController::class => fn() => new ExpenseController($expenseService, $groupService, $categoryService, $session),
 ];
 
 $router = new Router(

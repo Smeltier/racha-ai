@@ -7,11 +7,13 @@ use App\Http\Session;
 use App\Services\GroupService;
 use App\Exceptions\ValidationException;
 use App\Exceptions\GroupNotFoundException;
+use App\Services\ExpenseService;
 
 final class GroupController extends BaseController
 {
     public function __construct(
         private GroupService $groupService,
+        private ExpenseService $expenseService,
         Session $session
     ) {
         parent::__construct($session);
@@ -109,19 +111,7 @@ final class GroupController extends BaseController
             echo 'Grupo não encontrado';
             return;
         } catch (ValidationException $e) {
-            try {
-                $groupView = $this->groupService->findByIdViewForUser($id, $userId);
-            } catch (GroupNotFoundException) {
-                http_response_code(404);
-                echo 'Grupo não encontrado';
-                return;
-            }
-
-            $this->render('groups/show', [
-                'groupView' => $groupView,
-                'userId' => $userId,
-                'error' => $e->getMessage(),
-            ]);
+            $this->renderGroupShow($id, $userId, $e->getMessage());
             return;
         }
 
@@ -159,10 +149,15 @@ final class GroupController extends BaseController
     public function show(int $id) : void
     {
         $userId = $this->requireLogin();
+        $this->renderGroupShow($id, $userId);
+    }
 
+    private function renderGroupShow(int $id, int $userId, ?string $error = null) : void
+    {
         try {
             $groupView = $this->groupService->findByIdViewForUser($id, $userId);
-        } catch (GroupNotFoundException) {
+            $expenses = $this->expenseService->findByGroupId($id, $userId);
+        } catch (GroupNotFoundException | StateException) {
             http_response_code(404);
             echo 'Grupo não encontrado';
             return;
@@ -170,7 +165,9 @@ final class GroupController extends BaseController
 
         $this->render('groups/show', [
             'groupView' => $groupView,
+            'expenses' => $expenses,
             'userId' => $userId,
+            'error' => $error,
         ]);
     }
 
@@ -189,19 +186,7 @@ final class GroupController extends BaseController
             echo 'Grupo não encontrado';
             return;
         } catch (ValidationException $e) {
-            try {
-                $groupView = $this->groupService->findByIdViewForUser($groupId, $adminId);
-            } catch (GroupNotFoundException) {
-                http_response_code(404);
-                echo 'Grupo não encontrado';
-                return;
-            }
-
-            $this->render('groups/show', [
-                'groupView' => $groupView,
-                'userId' => $adminId,
-                'error' => $e->getMessage(),
-            ]);
+            $this->renderGroupShow($groupId, $adminId, $e->getMessage());
             return;
         } catch (StateException) {
             http_response_code(404);

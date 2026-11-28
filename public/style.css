@@ -215,7 +215,8 @@ a:hover {
 }
 
 .group-actions,
-.member-actions {
+.member-actions,
+.expense-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -228,7 +229,18 @@ a:hover {
   justify-content: flex-start;
 }
 
-.member-actions form {
+.group-members__summary {
+  cursor: pointer;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.group-members[open] .group-members__summary {
+  margin-bottom: var(--space-2);
+}
+
+.member-actions form,
+.expense-actions form {
   margin: 0;
 }
 
