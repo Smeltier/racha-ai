@@ -1,9 +1,6 @@
 <?php
 
-use App\Models\Expenses\Money;
-
 /** @var \App\Services\GroupView $groupView */
-/** @var \App\Models\Expenses\Expense[] $expenses */
 /** @var \App\Models\Category\Category[] $categories */
 /** @var int $userId */
 
@@ -30,19 +27,6 @@ if (!is_array($oldUserIds)) {
 
 if (!is_array($oldSplits)) {
     $oldSplits = [];
-}
-
-$formatMoney = static function (Money $money): string {
-    $cents = $money->cents();
-    $whole = number_format(intdiv($cents, 100), 0, ',', '.');
-    $fraction = str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT);
-
-    return 'R$ ' . $whole . ',' . $fraction;
-};
-
-$categoryById = [];
-foreach ($categories as $category) {
-    $categoryById[$category->getId()] = $category;
 }
 
 require __DIR__ . '/../partials/header.php';
@@ -187,86 +171,6 @@ require __DIR__ . '/../partials/header.php';
         </form>
     </section>
 
-    <section class="card">
-        <h2>Histórico</h2>
-
-        <?php if ($expenses === []): ?>
-            <p class="muted">Nenhuma despesa registrada.</p>
-        <?php else: ?>
-            <?php foreach ($expenses as $expense): ?>
-                <?php
-                $expenseId = $expense->getId();
-                $category = $expense->getCategoryId() === null
-                    ? null
-                    : ($categoryById[$expense->getCategoryId()] ?? null);
-                ?>
-                <article class="list-item">
-                    <div>
-                        <h3 class="list-item__title"><?= e($expense->getDescription()) ?></h3>
-                        <p>
-                            Total: <?= e($formatMoney($expense->getAmount())) ?>
-                        </p>
-                        <p class="muted">
-                            Realizada em <?= e($expense->getPerformedAt()->format('d/m/Y')) ?>;
-                            vence em <?= e($expense->getDueDate()->format('d/m/Y')) ?>
-                            <?php if ($category !== null): ?>
-                                · <?= e($category->getName()) ?>
-                            <?php endif; ?>
-                        </p>
-
-                        <ul>
-                            <?php foreach ($expense->getSplits() as $split): ?>
-                                <li>
-                                    Usuário <?= e((string) $split->getUserId()) ?>:
-                                    <?= e($formatMoney($split->getAmountOwed())) ?>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
-                    </div>
-
-                    <?php if ($group->isAdmin($userId) && $expenseId !== null): ?>
-                        <div class="category-actions">
-                            <form method="post"
-                                  action="<?= e(app_url('/groups/' . $group->getId() . '/expenses/' . $expenseId)) ?>">
-                                <?= csrf_field() ?>
-                                <label class="label">
-                                    Descrição
-                                    <input class="field"
-                                           name="description"
-                                           type="text"
-                                           maxlength="255"
-                                           value="<?= e($expense->getDescription()) ?>"
-                                           required>
-                                </label>
-
-                                <label class="label">
-                                    Categoria
-                                    <select class="field" name="category_id">
-                                        <option value="">Sem categoria</option>
-                                        <?php foreach ($categories as $option): ?>
-                                            <option value="<?= e((string) $option->getId()) ?>"
-                                                <?= $expense->getCategoryId() === $option->getId() ? 'selected' : '' ?>>
-                                                <?= e($option->getName()) ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </label>
-
-                                <button class="btn btn--sm" type="submit">Salvar</button>
-                            </form>
-
-                            <form method="post"
-                                  action="<?= e(app_url('/groups/' . $group->getId() . '/expenses/' . $expenseId . '/delete')) ?>"
-                                  onsubmit="return confirm('Excluir esta despesa?')">
-                                <?= csrf_field() ?>
-                                <button class="btn btn--sm btn--danger" type="submit">Excluir</button>
-                            </form>
-                        </div>
-                    <?php endif; ?>
-                </article>
-            <?php endforeach; ?>
-        <?php endif; ?>
-    </section>
 </main>
 
 <?php require __DIR__ . '/../partials/footer.php'; ?>
