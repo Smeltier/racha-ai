@@ -24,6 +24,18 @@ require __DIR__ . '/../partials/header.php';
         <?php endif; ?>
     </section>
 
+    <?php if ($group->isAdmin($userId)): ?>
+        <section class="card row">
+            <div>
+                <h2>Gerenciar convites</h2>
+                <p class="muted">Convide pessoas para participar deste grupo.</p>
+            </div>
+            <a class="btn btn--sm" href="<?= e(app_url('/groups/' . $group->getId() . '/invites')) ?>">
+                Gerenciar convites
+            </a>
+        </section>
+    <?php endif; ?>
+
     <section class="card">
         <?php foreach ($membersPagination->items as $memberView): ?>
             <?php $member = $memberView->member; ?>

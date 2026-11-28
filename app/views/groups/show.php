@@ -42,9 +42,6 @@ require __DIR__ . '/../partials/header.php';
                 <a class="btn btn--sm" href="<?= e(app_url('/groups/' . $group->getId() . '/expenses')) ?>">
                     Despesas do grupo
                 </a>
-                <a class="btn btn--sm" href="<?= e(app_url('/groups/' . $group->getId() . '/invites')) ?>">
-                    Gerenciar convites
-                </a>
                 <a class="btn btn--sm" href="<?= e(app_url('/groups/' . $group->getId() . '/categories')) ?>">
                     Gerenciar categorias
                 </a>
