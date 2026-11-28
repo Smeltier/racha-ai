@@ -34,7 +34,7 @@ require __DIR__ . '/../partials/header.php';
 
 <main class="container">
     <section class="card">
-        <a href="<?= e(app_url('/groups/' . $group->getId())) ?>">Voltar para o grupo</a>
+        <a href="<?= e(app_url('/groups/' . $group->getId())) ?>">← Voltar para o grupo</a>
         <h1>Despesas de <?= e($group->getName()) ?></h1>
 
         <?php if ($error !== null): ?>
