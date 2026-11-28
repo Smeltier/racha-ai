@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Exceptions\ValidationException;
 use App\Http\Session;
+use App\Http\Pagination;
 use App\Services\CategoryService;
 
 final class CategoryController extends BaseController
@@ -21,7 +22,9 @@ final class CategoryController extends BaseController
 
         $this->render('categories/index', [
             'groupId' => $groupId,
-            'categories' => $this->categoryService->findForGroup($groupId, $userId),
+            'categoriesPagination' => Pagination::fromRequest(
+                $this->categoryService->findForGroup($groupId, $userId)
+            ),
         ]);
     }
 
@@ -89,7 +92,9 @@ final class CategoryController extends BaseController
     {
         $this->render('categories/index', [
             'groupId' => $groupId,
-            'categories' => $this->categoryService->findForGroup($groupId, $userId),
+            'categoriesPagination' => Pagination::fromRequest(
+                $this->categoryService->findForGroup($groupId, $userId)
+            ),
             'errorMessage' => $errorMessage,
         ]);
     }
